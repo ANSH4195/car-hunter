@@ -29,10 +29,9 @@ Personal used car alert system, searching all of India. Scrapes 6 Indian used ca
 |------|--------|
 | Cars24 | httpx all-India `/buy-used-diesel-cars/?f=…` → Flight chunks → `content` array (the `RSC: 1` header now returns 400) |
 | Carwale | httpx all-India `/used/{make}-{model}/` → Flight chunks → `usedSearch`; pages 2+ via `nextPageUrl` JSON API |
-| Spinny | REST API, `car_category=luxury` feed, no `city` param = all cities (make/model params return 0) |
+| Spinny | REST API, `car_category=luxury` feed, no `city` param = all cities (make/model params return 0). Works, but currently no target cars in stock — `valid: 0` is expected |
 | 9thgear | httpx + BeautifulSoup, Bangalore-only dealer (`page=` param is ignored — always the same 25 cards) |
 | OLX | `curl_cffi` (Safari impersonation, Firefox fallback — Chrome fingerprint is 403'd on Actions) → JSON API `/api/relevance/v4/search?model=<slug>&petrol=diesel`, one paged query per model; variant field, title as fallback |
-| Spinny | (note) works, but the luxury diesel feed currently has no target cars — `valid: 0` is expected |
 | TeamBHP | httpx with spoofed headers; crawl4ai fallback on 403. Blocked by IP on Actions (Azure), so it contributes nothing there — runs locally only |
 
 `scrape.py` exits non-zero (failing the Action → email) when a source that always returns data comes back empty, or a scraper raises. See `ALLOW_EMPTY`.
