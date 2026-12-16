@@ -8,7 +8,7 @@
 ## Listed
 
 - **F4** TeamBHP Porsche model IDs — Macan/Cayenne IDs unknown (Cloudflare blocks automated fetch). Copy from `tree_MakeModel` in view-source of classifieds.team-bhp.com/search_results/ and add to `MODEL_IDS` in `scrapers/teambhp.py`. Low value until B3b is fixed: TeamBHP is IP-blocked on Actions, so this only helps local runs. Team-BHP page currently erroring (2026-12-16)
-- **B5** OLX target URL unverified — new `make_eq_bmw_and_porsche` / `model_eq_bmw-x3_…` slugs follow the old pattern but couldn't be tested locally (OLX needs Playwright). Check the first Actions run log for `[olx] … items`
+- **B5** OLX blocked on GitHub Actions — Akamai returns 403 "Access Denied" to Azure IPs (confirmed 2026-12-16, run 49825127943). Same root cause as B3b; same fix options (self-hosted runner or residential proxy). Locally, plain httpx hangs too — needs the Playwright path. URL/parser correctness still unverified
 - **B6** 9thgear ignores `page=` — every page returns the same 25 cards; real pagination unknown
 - **F1** Add precarmart scraper
   - Covers Bengaluru, Mysuru, Mangaluru — all Karnataka target cities
@@ -18,7 +18,7 @@
   - Wire up: add import + `("precarmart", precarmart.scrape)` to `scrape.py` SCRAPERS list
 - **F2** UX: Add last fetched date
 - **B1** Stale source links — due to deduplication, images may be updating but source links aren't; investigate and fix
-- **B3b** TeamBHP returns 403 on GitHub Actions (Azure IPs)
+- **B3b** TeamBHP returns 403 on GitHub Actions (Azure IPs) — OLX too, see B5
   - httpx → 403; crawl4ai fallback also blocked in <1s — pure IP-level block, no workaround without non-Azure IP
   - Options: (a) self-hosted runner, (b) residential proxy passed to httpx
 ---
