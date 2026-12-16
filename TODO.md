@@ -8,7 +8,6 @@
 ## Listed
 
 - **F4** TeamBHP Porsche model IDs — Macan/Cayenne IDs unknown (Cloudflare blocks automated fetch). Copy from `tree_MakeModel` in view-source of classifieds.team-bhp.com/search_results/ and add to `MODEL_IDS` in `scrapers/teambhp.py`. Low value until B3b is fixed: TeamBHP is IP-blocked on Actions, so this only helps local runs. Team-BHP page currently erroring (2026-12-16)
-- **B5** OLX target URL unverified — new `make_eq_bmw_and_porsche` / `model_eq_bmw-x3_…` slugs follow the old pattern but couldn't be tested locally (OLX needs Playwright). Check the first Actions run log for `[olx] … items`
 - **B6** 9thgear ignores `page=` — every page returns the same 25 cards; real pagination unknown
 - **F1** Add precarmart scraper
   - Covers Bengaluru, Mysuru, Mangaluru — all Karnataka target cities
@@ -20,7 +19,8 @@
 - **B1** Stale source links — due to deduplication, images may be updating but source links aren't; investigate and fix
 - **B3b** TeamBHP returns 403 on GitHub Actions (Azure IPs)
   - httpx → 403; crawl4ai fallback also blocked in <1s — pure IP-level block, no workaround without non-Azure IP
-  - Options: (a) self-hosted runner, (b) residential proxy passed to httpx
+  - Options: (a) self-hosted runner, (b) residential proxy passed to httpx, (c) best-effort local run on the user's PC
+  - Probe 2026-12-16: Cloudflare "Just a moment…" challenge with every curl_cffi fingerprint (chrome/safari/firefox) from Actions; from a home connection curl_cffi gets 200
 ---
 
 ## Planned
@@ -28,6 +28,8 @@
 ---
 
 ## Implemented
+
+- **B5** OLX on GitHub Actions — Akamai 403s Chrome's TLS fingerprint from Azure IPs (even real Chromium via crawl4ai). Switched to OLX's JSON search API (`/api/relevance/v4/search`) via `curl_cffi` impersonating Safari (Firefox fallback). One query per model with `petrol=diesel`; ~639 ads, ~100 valid (Dec 2026). Raises if every query returns nothing
 
 ---
 

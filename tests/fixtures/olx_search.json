@@ -1,0 +1,372 @@
+{
+ "data": [
+  {
+   "id": "1863742696",
+   "title": "BMW X4 M Sport X xDrive20d, 2019, Diesel",
+   "price": {
+    "value": {
+     "raw": 2750000.0,
+     "currency": {
+      "iso_4217": "INR",
+      "pre": "₹",
+      "locale": "hi_IN"
+     },
+     "display": "₹ 27,50,000"
+    },
+    "key_name": "Price",
+    "key": "price"
+   },
+   "images": [
+    {
+     "width": 1179,
+     "height": 1200,
+     "url": "https://apollo.olx.in:443/v1/files/bv2q3b9yddiu2-IN/image",
+     "full": {
+      "width": 1080,
+      "height": 1099,
+      "url": "https://apollo.olx.in:443/v1/files/bv2q3b9yddiu2-IN/image;s=1080x1099"
+     },
+     "big": {
+      "width": 505,
+      "height": 513,
+      "url": "https://apollo.olx.in:443/v1/files/bv2q3b9yddiu2-IN/image;s=505x513"
+     },
+     "medium": {
+      "width": 120,
+      "height": 122,
+      "url": "https://apollo.olx.in:443/v1/files/bv2q3b9yddiu2-IN/image;s=120x122"
+     },
+     "small": {
+      "width": 120,
+      "height": 122,
+      "url": "https://apollo.olx.in:443/v1/files/bv2q3b9yddiu2-IN/image;s=120x122"
+     },
+     "id": "2189574372",
+     "external_id": "bv2q3b9yddiu2-IN"
+    }
+   ],
+   "locations_resolved": {
+    "COUNTRY_id": "1000001",
+    "COUNTRY_name": "India",
+    "ADMIN_LEVEL_1_id": "2001155",
+    "ADMIN_LEVEL_1_name": "Haryana",
+    "ADMIN_LEVEL_3_id": "4058748",
+    "ADMIN_LEVEL_3_name": "Gurgaon",
+    "SUBLOCALITY_LEVEL_1_id": "5309705",
+    "SUBLOCALITY_LEVEL_1_name": "Sector 48"
+   },
+   "parameters": [
+    {
+     "type": "single",
+     "key": "make",
+     "value_name": "BMW",
+     "value": "bmw",
+     "key_name": "Brand",
+     "formatted_value": "BMW"
+    },
+    {
+     "type": "single",
+     "key": "model",
+     "value_name": "X4",
+     "value": "bmw-x4",
+     "key_name": "Model",
+     "formatted_value": "X4"
+    },
+    {
+     "type": "single",
+     "key": "variant",
+     "value_name": "2.0 xDrive 20d M Sport X",
+     "value": "x4-m-sport-x-xdrive20d",
+     "key_name": "Variant",
+     "formatted_value": "2.0 xDrive 20d M Sport X"
+    },
+    {
+     "type": "single",
+     "key": "year",
+     "value_name": "2019",
+     "value": "2019",
+     "key_name": "Year",
+     "formatted_value": "2019"
+    },
+    {
+     "type": "single",
+     "key": "petrol",
+     "value_name": "Diesel",
+     "value": "diesel",
+     "key_name": "Fuel",
+     "formatted_value": "Diesel"
+    },
+    {
+     "type": "single",
+     "key": "transmission",
+     "value_name": "Automatic",
+     "value": "1",
+     "key_name": "Transmission",
+     "formatted_value": "Automatic"
+    },
+    {
+     "type": "single",
+     "key": "mileage",
+     "value_name": "79000",
+     "value": "79000",
+     "key_name": "KM driven",
+     "formatted_value": "79,000 km"
+    },
+    {
+     "type": "single",
+     "key": "first_owner",
+     "value_name": "1st",
+     "value": "1",
+     "key_name": "No. of Owners",
+     "formatted_value": "1st"
+    }
+   ]
+  },
+  {
+   "id": "1858323292",
+   "title": "BMW X4 M Sport X xDrive30d, 2019, Diesel",
+   "price": {
+    "value": {
+     "raw": 3499000.0,
+     "currency": {
+      "iso_4217": "INR",
+      "pre": "₹",
+      "locale": "hi_IN"
+     },
+     "display": "₹ 34,99,000"
+    },
+    "key_name": "Price",
+    "key": "price"
+   },
+   "images": [
+    {
+     "width": 926,
+     "height": 1024,
+     "url": "https://apollo.olx.in:443/v1/files/fizwhmxodupk2-IN/image",
+     "full": {
+      "width": 1080,
+      "height": 1194,
+      "url": "https://apollo.olx.in:443/v1/files/fizwhmxodupk2-IN/image;s=1080x1194"
+     },
+     "big": {
+      "width": 505,
+      "height": 558,
+      "url": "https://apollo.olx.in:443/v1/files/fizwhmxodupk2-IN/image;s=505x558"
+     },
+     "medium": {
+      "width": 120,
+      "height": 132,
+      "url": "https://apollo.olx.in:443/v1/files/fizwhmxodupk2-IN/image;s=120x132"
+     },
+     "small": {
+      "width": 120,
+      "height": 132,
+      "url": "https://apollo.olx.in:443/v1/files/fizwhmxodupk2-IN/image;s=120x132"
+     },
+     "id": "2160534687",
+     "external_id": "fizwhmxodupk2-IN"
+    }
+   ],
+   "locations_resolved": {
+    "COUNTRY_id": "1000001",
+    "COUNTRY_name": "India",
+    "ADMIN_LEVEL_1_id": "2001163",
+    "ADMIN_LEVEL_1_name": "Maharashtra",
+    "ADMIN_LEVEL_3_id": "4059026",
+    "ADMIN_LEVEL_3_name": "Thane",
+    "SUBLOCALITY_LEVEL_1_id": "5326832",
+    "SUBLOCALITY_LEVEL_1_name": "Ulhasnagar"
+   },
+   "parameters": [
+    {
+     "type": "single",
+     "key": "make",
+     "value_name": "BMW",
+     "value": "bmw",
+     "key_name": "Brand",
+     "formatted_value": "BMW"
+    },
+    {
+     "type": "single",
+     "key": "model",
+     "value_name": "X4",
+     "value": "bmw-x4",
+     "key_name": "Model",
+     "formatted_value": "X4"
+    },
+    {
+     "type": "single",
+     "key": "variant",
+     "value_name": "3.0 xDrive 30d M Sport X",
+     "value": "x4-m-sport-x-xdrive30d",
+     "key_name": "Variant",
+     "formatted_value": "3.0 xDrive 30d M Sport X"
+    },
+    {
+     "type": "single",
+     "key": "year",
+     "value_name": "2019",
+     "value": "2019",
+     "key_name": "Year",
+     "formatted_value": "2019"
+    },
+    {
+     "type": "single",
+     "key": "petrol",
+     "value_name": "Diesel",
+     "value": "diesel",
+     "key_name": "Fuel",
+     "formatted_value": "Diesel"
+    },
+    {
+     "type": "single",
+     "key": "transmission",
+     "value_name": "Automatic",
+     "value": "1",
+     "key_name": "Transmission",
+     "formatted_value": "Automatic"
+    },
+    {
+     "type": "single",
+     "key": "mileage",
+     "value_name": "37000",
+     "value": "37000",
+     "key_name": "KM driven",
+     "formatted_value": "37,000 km"
+    },
+    {
+     "type": "single",
+     "key": "first_owner",
+     "value_name": "2nd",
+     "value": "2",
+     "key_name": "No. of Owners",
+     "formatted_value": "2nd"
+    }
+   ]
+  },
+  {
+   "id": "1862715396",
+   "title": "Porsche Cayenne, 2014, Diesel",
+   "price": {
+    "value": {
+     "raw": 2000000.0,
+     "currency": {
+      "iso_4217": "INR",
+      "pre": "₹",
+      "locale": "hi_IN"
+     },
+     "display": "₹ 20,00,000"
+    },
+    "key_name": "Price",
+    "key": "price"
+   },
+   "images": [
+    {
+     "width": 800,
+     "height": 600,
+     "url": "https://apollo.olx.in:443/v1/files/bb4v9ibmsrvy-IN/image",
+     "full": {
+      "width": 1080,
+      "height": 810,
+      "url": "https://apollo.olx.in:443/v1/files/bb4v9ibmsrvy-IN/image;s=1080x810"
+     },
+     "big": {
+      "width": 505,
+      "height": 378,
+      "url": "https://apollo.olx.in:443/v1/files/bb4v9ibmsrvy-IN/image;s=505x378"
+     },
+     "medium": {
+      "width": 120,
+      "height": 90,
+      "url": "https://apollo.olx.in:443/v1/files/bb4v9ibmsrvy-IN/image;s=120x90"
+     },
+     "small": {
+      "width": 120,
+      "height": 90,
+      "url": "https://apollo.olx.in:443/v1/files/bb4v9ibmsrvy-IN/image;s=120x90"
+     },
+     "id": "2183976429",
+     "external_id": "bb4v9ibmsrvy-IN"
+    }
+   ],
+   "locations_resolved": {
+    "COUNTRY_id": "1000001",
+    "COUNTRY_name": "India",
+    "ADMIN_LEVEL_1_id": "2001163",
+    "ADMIN_LEVEL_1_name": "Maharashtra",
+    "ADMIN_LEVEL_3_id": "4059014",
+    "ADMIN_LEVEL_3_name": "Pune",
+    "SUBLOCALITY_LEVEL_1_id": "5325416",
+    "SUBLOCALITY_LEVEL_1_name": "Baner"
+   },
+   "parameters": [
+    {
+     "type": "single",
+     "key": "make",
+     "value_name": "Porsche",
+     "value": "porsche",
+     "key_name": "Brand",
+     "formatted_value": "Porsche"
+    },
+    {
+     "type": "single",
+     "key": "model",
+     "value_name": "Cayenne",
+     "value": "porsche-cayenne",
+     "key_name": "Model",
+     "formatted_value": "Cayenne"
+    },
+    {
+     "type": "single",
+     "key": "variant",
+     "value_name": "",
+     "value": "",
+     "key_name": "Variant"
+    },
+    {
+     "type": "single",
+     "key": "year",
+     "value_name": "2014",
+     "value": "2014",
+     "key_name": "Year",
+     "formatted_value": "2014"
+    },
+    {
+     "type": "single",
+     "key": "petrol",
+     "value_name": "Diesel",
+     "value": "diesel",
+     "key_name": "Fuel",
+     "formatted_value": "Diesel"
+    },
+    {
+     "type": "single",
+     "key": "transmission",
+     "value_name": "Automatic",
+     "value": "1",
+     "key_name": "Transmission",
+     "formatted_value": "Automatic"
+    },
+    {
+     "type": "single",
+     "key": "mileage",
+     "value_name": "174000",
+     "value": "174000",
+     "key_name": "KM driven",
+     "formatted_value": "174,000 km"
+    },
+    {
+     "type": "single",
+     "key": "first_owner",
+     "value_name": "1st",
+     "value": "1",
+     "key_name": "No. of Owners",
+     "formatted_value": "1st"
+    }
+   ]
+  }
+ ],
+ "metadata": {
+  "total_ads": 3
+ }
+}

@@ -6,14 +6,18 @@ from scrapers.base import CarListing
 # Target: 6-cylinder diesels only.
 #   BMW X3 / X4      — xDrive30d only (20d is a 4-cylinder; 30i/M40i are petrol)
 #   Porsche Macan    — S Diesel (3.0 V6); the only diesel Macan sold in India
-#   Porsche Cayenne  — Diesel / Platinum Edition Diesel (3.0 V6); NOT "S Diesel" (4.2 V8)
+#   Porsche Cayenne  — Diesel / Platinum Edition Diesel (3.0 V6); NOT "S Diesel" (4.2 V8),
+#                      nor petrol trims (S, Turbo, GTS, E-Hybrid, 3.6) mislabelled as diesel
 #
 # Each rule: (make, model prefix, variant check). The variant check receives the
 # lower-cased variant text (falling back to the listing title for sources with no
 # variant field, e.g. OLX) and returns True if the car is a 6-cylinder diesel.
 
 _BMW_30D   = re.compile(r"(?<![\d.])(30\s*d|3\.0\s*d)(?![a-z0-9])")
-_V8_DIESEL = re.compile(r"(?<![a-z])s\s+diesel")
+# Not the 3.0 V6 diesel: any standalone "S" (S = petrol V6, S Diesel = 4.2 V8),
+# or a petrol trim name. OLX sellers pick these from a dropdown while setting
+# fuel=Diesel, so the variant text has to be checked even when fuel says diesel.
+_NOT_V6_DIESEL = re.compile(r"(?<![a-z0-9'’])s(?![a-z0-9])|turbo|gts|hybrid|3\.6")
 
 
 def _is_bmw_30d(text: str) -> bool:
@@ -21,8 +25,8 @@ def _is_bmw_30d(text: str) -> bool:
 
 
 def _is_v6_cayenne(text: str) -> bool:
-    # Variant is often just "Diesel"; reject only when it is clearly the V8 "S Diesel".
-    return not _V8_DIESEL.search(text)
+    # Variant is often just "Diesel", "Base" or blank; reject only clear non-V6-diesels.
+    return not _NOT_V6_DIESEL.search(text)
 
 
 TARGETS: list[tuple[str, str, Callable[[str], bool]]] = [

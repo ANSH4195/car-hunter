@@ -25,7 +25,8 @@ SCRAPERS = [
 # Sources that can legitimately return nothing:
 #   cars24  — server-side filter is exact, so 0 matches is normal; the scraper
 #             raises instead if the page structure itself is missing
-#   olx     — narrow server-side filter, same reason
+#   olx     — already-seen ads are skipped, so empty is normal; the scraper
+#             raises instead when the API returns no ads at all (blocked)
 #   teambhp — IP-blocked on GitHub Actions (TODO B3b)
 # Every other source returns *something* each run (Carwale includes nearby-city
 # stock, Spinny/9thgear list whole luxury feeds), so an empty result there

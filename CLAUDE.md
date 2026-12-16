@@ -29,9 +29,9 @@ Personal used car alert system, searching all of India. Scrapes 6 Indian used ca
 |------|--------|
 | Cars24 | httpx all-India `/buy-used-diesel-cars/?f=…` → Flight chunks → `content` array (the `RSC: 1` header now returns 400) |
 | Carwale | httpx all-India `/used/{make}-{model}/` → Flight chunks → `usedSearch`; pages 2+ via `nextPageUrl` JSON API |
-| Spinny | REST API, `car_category=luxury` feed, no `city` param = all cities (make/model params return 0) |
+| Spinny | REST API, `car_category=luxury` feed, no `city` param = all cities (make/model params return 0). Works, but currently no target cars in stock — `valid: 0` is expected |
 | 9thgear | httpx + BeautifulSoup, Bangalore-only dealer (`page=` param is ignored — always the same 25 cards) |
-| OLX | crawl4ai + Playwright (JS rendering), all-India `/cars_c84?filter=…`, `window.__APP` JSON; title stored as variant |
+| OLX | `curl_cffi` (Safari impersonation, Firefox fallback — Chrome fingerprint is 403'd on Actions) → JSON API `/api/relevance/v4/search?model=<slug>&petrol=diesel`, one paged query per model; variant field, title as fallback |
 | TeamBHP | httpx with spoofed headers; crawl4ai fallback on 403. Blocked by IP on Actions (Azure), so it contributes nothing there — runs locally only |
 
 `scrape.py` exits non-zero (failing the Action → email) when a source that always returns data comes back empty, or a scraper raises. See `ALLOW_EMPTY`.
@@ -47,6 +47,7 @@ pip install -r requirements-scrape.txt
 playwright install chromium
 cp .env.example .env  # fill in keys
 python scrape.py       # run scraper
+pytest tests           # unit tests (OLX parser, filters)
 ```
 
 ## Changelog
@@ -56,7 +57,7 @@ Maintain `CHANGELOG.md` in the repo root. Format: `## YYYY-MM-DD` header, bullet
 - 6-cylinder diesels only:
   - BMW X3, X4 — variant must contain `30d` (xDrive30d); 20d is a 4-cylinder. Unknown variant → rejected
   - Porsche Macan — diesel = S Diesel (3.0 V6)
-  - Porsche Cayenne — Diesel / Platinum Edition Diesel (3.0 V6); `S Diesel` is a 4.2 V8 → rejected
+  - Porsche Cayenne — Diesel / Platinum Edition Diesel (3.0 V6); `S Diesel` is a 4.2 V8 → rejected; petrol trim names (S, Turbo, GTS, E-Hybrid, 3.6) → rejected even when fuel says diesel
 - Fuel: diesel only
 - Year: >= 2015
 - KMs: < 110,000

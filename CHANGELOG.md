@@ -7,6 +7,8 @@
 - Cars24: fixed — the `RSC: 1` request now returns HTTP 400, so the scraper had been returning nothing; now parses Flight chunks from the normal HTML
 - Carwale: fixed — `window.__INITIAL_STATE__` no longer exists, so the scraper had been returning nothing; now parses Flight chunks and paginates through the `nextPageUrl` JSON API
 - Spinny: removed make/model queries (they return 0 results); luxury feed covers the targets
+- OLX: now works on GitHub Actions — rewritten to call OLX's JSON search API with `curl_cffi` (Safari/Firefox TLS impersonation; Chrome's fingerprint is 403'd by Akamai). Drops the browser and `window.__APP` parsing; variant now comes from OLX's variant field (title as fallback). ~100 matching ads nationwide
+- Cayenne filter: also rejects petrol trims (S, Turbo, GTS, E-Hybrid, 3.6) that sellers mislabel with fuel=Diesel
 - `scrape.py` fails the run (non-zero exit) when a normally non-empty source returns nothing or a scraper crashes, so silent breakage gets an email
 
 ## 2026-05-16
