@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-16
+- Search area widened from Karnataka + MP cities to all India (Cars24, Carwale, Spinny, OLX now use nationwide searches; TeamBHP was already nationwide). `state` is derived from the listing location via `filters.state_for()`
+- New targets: 6-cylinder diesels only — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6; V8 "S Diesel" excluded). Year ≥ 2015, price ≤ ₹50L. All previous targets (Audi/Merc/Volvo/VW/Skoda/Jeep/Ford/Mitsubishi) dropped
+- Filters now check the variant, not just the model: BMWs must have `30d` in the variant (or in the title on OLX, which now stores the listing title as the variant)
+- Cars24: fixed — the `RSC: 1` request now returns HTTP 400, so the scraper had been returning nothing; now parses Flight chunks from the normal HTML
+- Carwale: fixed — `window.__INITIAL_STATE__` no longer exists, so the scraper had been returning nothing; now parses Flight chunks and paginates through the `nextPageUrl` JSON API
+- Spinny: removed make/model queries (they return 0 results); luxury feed covers the targets
+- `scrape.py` fails the run (non-zero exit) when a normally non-empty source returns nothing or a scraper crashes, so silent breakage gets an email
+
 ## 2026-05-16
 - OLX: fixed pagination — scraper now loops through all pages (`&page=N`) instead of stopping at page 1; reuses a single Playwright browser instance across all pages to reduce overhead; capture rate increases from ~15% to ~100% (~476 listings vs 72 previously)
 

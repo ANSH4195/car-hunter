@@ -1,10 +1,12 @@
 """
-Cars24 scraper — RSC (React Server Components) payload parsing.
-Cars24 uses Next.js App Router; fetching with `RSC: 1` header returns the
-full listing data as JSON embedded in the RSC wire format — no Playwright needed.
+Cars24 scraper — Next.js App Router page, data parsed from Flight chunks.
+The `RSC: 1` request header now returns HTTP 400 (site change, 2026-12), so we
+fetch the normal HTML and decode the `self.__next_f.push(...)` chunks instead.
 Listing JSON fields: appointmentId, make, model, variant, year, listingPrice,
   odometer.value, transmissionType.value, fuelType, color, listingImage.uri,
   cdpRelativeUrl, address.locality, searchAfter (pagination cursor).
+Note: when nothing matches the filter, the page shows "similar cars" instead;
+those are dropped later by filters.is_valid.
 """
 from __future__ import annotations
 import datetime
@@ -13,55 +15,37 @@ import re
 import time
 import httpx
 from scrapers.base import CarListing
-from filters import MIN_YEAR, MAX_PRICE
+from filters import MIN_YEAR, MAX_PRICE, MAX_KMS, state_for
+from scrapers.nextflight import flight_text
 
 SOURCE = "cars24"
 BASE   = "https://www.cars24.com"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/x-component,*/*",
-    "RSC": "1",
+    "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
     "Referer": "https://www.cars24.com/",
 }
 
-CITY_CONFIGS = [
-    {"slug": "bangalore", "city_id": "4709", "state": "Karnataka"},
-    {"slug": "bhopal",    "city_id": "2987", "state": "Madhya Pradesh"},
-    {"slug": "indore",    "city_id": "2920", "state": "Madhya Pradesh"},
-    {"slug": "gwalior",   "city_id": "2948", "state": "Madhya Pradesh"},
-    {"slug": "jabalpur",  "city_id": "3119", "state": "Madhya Pradesh"},
-]
+MAX_PAGES = 10
 
-MAKE_NORM = {
-    "audi": "Audi", "bmw": "BMW",
-    "mercedes": "Mercedes-Benz", "mercedes benz": "Mercedes-Benz", "mercedes-benz": "Mercedes-Benz",
-    "volkswagen": "Volkswagen", "vw": "Volkswagen",
-    "skoda": "Skoda", "jeep": "Jeep", "ford": "Ford", "volvo": "Volvo",
-    "mitsubishi": "Mitsubishi",
-}
+MAKE_NORM = {"bmw": "BMW", "porsche": "Porsche"}
 
 
-def _listing_url(city_slug: str, city_id: str, search_after: str = "") -> str:
+def _listing_url(search_after: str = "") -> str:
+    """All-India search (no city slug / storeCityId)."""
     current_year = datetime.date.today().year
     make_f = (
-        "make%3A%3D%3Aaudi"
-        "%3AOR%3Amake%3A%3D%3Abmw"
-        "%3AOR%3Amake%3A%3D%3Amercedes+benz"
-        "%3AOR%3Amake%3A%3D%3Avolvo"
-        "%3AOR%3Amake%3A%3D%3Ajeep%3Bmodel%3Ain%3Acompass"
-        "%3AOR%3Amake%3A%3D%3Avolkswagen%3Bmodel%3Ain%3Atiguan"
-        "%3AOR%3Amake%3A%3D%3Aford%3Bmodel%3Ain%3Aendeavour"
-        "%3AOR%3Amake%3A%3D%3Askoda%3Bmodel%3Ain%3Akodiaq%2Coctavia"
-        "%3AOR%3Amake%3A%3D%3Amitsubishi%3Bmodel%3Ain%3Apajero+sport"
+        "make%3A%3D%3Abmw%3Bmodel%3Ain%3Ax3%2Cx4"
+        "%3AOR%3Amake%3A%3D%3Aporsche%3Bmodel%3Ain%3Amacan%2Ccayenne"
     )
     url = (
-        f"{BASE}/buy-used-diesel-cars-{city_slug}/?"
+        f"{BASE}/buy-used-diesel-cars/?"
         f"f=listingPrice%3Abw%3A50000%2C{MAX_PRICE}"
         f"&f={make_f}"
         f"&f=year%3Abw%3A{MIN_YEAR}%2C{current_year}"
-        f"&f=odometer%3Abw%3A0%2C110000"
-        f"&sort=bestmatch&storeCityId={city_id}"
+        f"&f=odometer%3Abw%3A0%2C{MAX_KMS}"
+        f"&sort=bestmatch"
     )
     if search_after:
         from urllib.parse import quote
@@ -70,7 +54,7 @@ def _listing_url(city_slug: str, city_id: str, search_after: str = "") -> str:
 
 
 def _extract_content(text: str) -> tuple[list[dict], str]:
-    """Find the listings array in the RSC wire-format payload."""
+    """Find the listings array in the decoded Flight text."""
     decoder = json.JSONDecoder()
     search_from = 0
     while True:
@@ -94,7 +78,7 @@ def _extract_content(text: str) -> tuple[list[dict], str]:
     return [], ""
 
 
-def _parse_listing(item: dict, state: str) -> CarListing | None:
+def _parse_listing(item: dict) -> CarListing | None:
     try:
         make_raw = (item.get("make") or "").lower().strip()
         make     = MAKE_NORM.get(make_raw, make_raw.title())
@@ -118,7 +102,8 @@ def _parse_listing(item: dict, state: str) -> CarListing | None:
         url     = f"{BASE}/{rel_url.lstrip('/')}" if rel_url else ""
 
         addr     = item.get("address") or {}
-        location = (addr.get("locality") or addr.get("city") or "Bangalore").strip()
+        location = (addr.get("locality") or addr.get("city") or "").strip()
+        state    = state_for(location)
 
         if not all([make, model, year, price]):
             return None
@@ -137,34 +122,41 @@ def _parse_listing(item: dict, state: str) -> CarListing | None:
 def scrape() -> list[CarListing]:
     results: list[CarListing] = []
     seen_urls: set[str] = set()
+    pages_parsed = 0   # pages where the listing structure was found (even if empty)
 
     with httpx.Client(headers=HEADERS, timeout=30, follow_redirects=True) as client:
-        for cfg in CITY_CONFIGS:
-            search_after = ""
-            for page_num in range(1, 6):
-                url = _listing_url(cfg["slug"], cfg["city_id"], search_after)
-                try:
-                    resp = client.get(url)
-                    if resp.status_code != 200:
-                        print(f"[cars24] {cfg['slug']} page {page_num}: HTTP {resp.status_code}")
-                        break
-                    items, next_cursor = _extract_content(resp.text)
-                    if not items:
-                        print(f"[cars24] {cfg['slug']} page {page_num}: no listings in RSC payload")
-                        break
-                    new_this_page = 0
-                    for item in items:
-                        listing = _parse_listing(item, cfg["state"])
-                        if listing and listing.source_url and listing.source_url not in seen_urls:
-                            seen_urls.add(listing.source_url)
-                            results.append(listing)
-                            new_this_page += 1
-                    if not next_cursor or new_this_page == 0:
-                        break
-                    search_after = next_cursor
-                    time.sleep(0.5)
-                except Exception as e:
-                    print(f"[cars24] error ({cfg['slug']} page {page_num}): {e}")
+        search_after = ""
+        for page_num in range(1, MAX_PAGES + 1):
+            url = _listing_url(search_after)
+            try:
+                resp = client.get(url)
+                if resp.status_code != 200:
+                    print(f"[cars24] page {page_num}: HTTP {resp.status_code}")
                     break
+                page_data = flight_text(resp.text)
+                if '"totalCars":' in page_data:
+                    pages_parsed += 1
+                items, next_cursor = _extract_content(page_data)
+                if not items:
+                    print(f"[cars24] page {page_num}: no listings in page data")
+                    break
+                new_this_page = 0
+                for item in items:
+                    listing = _parse_listing(item)
+                    if listing and listing.source_url and listing.source_url not in seen_urls:
+                        seen_urls.add(listing.source_url)
+                        results.append(listing)
+                        new_this_page += 1
+                if not next_cursor or new_this_page == 0:
+                    break
+                search_after = next_cursor
+                time.sleep(0.5)
+            except Exception as e:
+                print(f"[cars24] error (page {page_num}): {e}")
+                break
 
+    # Zero matches is normal for rare targets; zero *parseable pages* means the
+    # site changed. Raise so scrape.py flags the source as broken.
+    if not pages_parsed:
+        raise RuntimeError("no Cars24 page had listing data — page format changed?")
     return results

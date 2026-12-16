@@ -7,6 +7,9 @@
 
 ## Listed
 
+- **F4** TeamBHP Porsche model IDs — Macan/Cayenne IDs unknown (Cloudflare blocks automated fetch). Copy from `tree_MakeModel` in view-source of classifieds.team-bhp.com/search_results/ and add to `MODEL_IDS` in `scrapers/teambhp.py`. Low value until B3b is fixed: TeamBHP is IP-blocked on Actions, so this only helps local runs. Team-BHP page currently erroring (2026-12-16)
+- **B5** OLX target URL unverified — new `make_eq_bmw_and_porsche` / `model_eq_bmw-x3_…` slugs follow the old pattern but couldn't be tested locally (OLX needs Playwright). Check the first Actions run log for `[olx] … items`
+- **B6** 9thgear ignores `page=` — every page returns the same 25 cards; real pagination unknown
 - **F1** Add precarmart scraper
   - Covers Bengaluru, Mysuru, Mangaluru — all Karnataka target cities
   - JS-rendered (Next.js SPA); listings not in static HTML, need crawl4ai + Playwright (same as OLX)

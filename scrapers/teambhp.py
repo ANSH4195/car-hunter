@@ -16,7 +16,7 @@ import httpx
 from bs4 import BeautifulSoup
 from scrapers.base import CarListing
 from normalizer import parse_kms
-from filters import CITY_STATE
+from filters import state_for
 
 SOURCE = "teambhp"
 BASE   = "https://classifieds.team-bhp.com"
@@ -28,27 +28,17 @@ HEADERS = {
     "Referer": "https://www.google.com/",
 }
 
-# Model IDs from tree_MakeModel in TeamBHP's page JS (extracted 2026-05-01)
+# Model IDs from tree_MakeModel in TeamBHP's page JS (extracted 2026-05-01).
+# Only the BMW block is kept: filters.is_valid narrows it to X3/X4 xDrive30d.
+# TODO: Porsche Macan / Cayenne IDs are not known yet — TeamBHP's Cloudflare
+# blocks automated fetches, so they must be copied from tree_MakeModel in a
+# browser (view-source on classifieds.team-bhp.com/search_results/).
 MODEL_IDS = [
-    # Audi — all mainstream models
-    2983, 2013, 3151, 349,  3141, 2630, 3244, 2703, 2168, 1977, 3322,
-    # BMW — mainstream
+    # BMW — mainstream (includes X3, X4)
     2877, 1652, 1653, 2673, 1654, 2071, 2160, 1657, 2616, 3216,
-    # Mercedes-Benz — mainstream
-    2569, 2467, 1669, 2875, 2912, 1736, 2298, 2818, 3086, 3108, 1738, 1737, 2595,
-    # Volvo — all
-    2486, 2097, 3232, 3010, 3195, 3270, 2869, 2747,
-    # VW Tiguan, Skoda Octavia, Jeep Compass, Ford Endeavour, Mitsubishi Pajero Sport
-    3037, 1613, 3042, 1991, 2812,
 ]
 
-MAKE_NORM = {
-    "audi": "Audi", "bmw": "BMW",
-    "mercedes": "Mercedes-Benz", "mercedes-benz": "Mercedes-Benz",
-    "volkswagen": "Volkswagen", "vw": "Volkswagen",
-    "skoda": "Skoda", "jeep": "Jeep", "ford": "Ford", "volvo": "Volvo",
-    "mitsubishi": "Mitsubishi",
-}
+MAKE_NORM = {"bmw": "BMW", "porsche": "Porsche"}
 
 
 def _search_url(page: int = 1) -> str:
@@ -122,7 +112,7 @@ def _parse_row(row) -> CarListing | None:
         if not all([make, model, year, price]):
             return None
 
-        state = CITY_STATE.get(location.lower().split(",")[0].strip(), "")
+        state = state_for(location)
         return CarListing(
             make=make, model=model, variant=variant, year=year,
             kms=kms, fuel=fuel or "Diesel", transmission=trans, color="",

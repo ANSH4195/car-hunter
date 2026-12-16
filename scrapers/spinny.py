@@ -1,8 +1,10 @@
 """
 Spinny scraper — direct REST API (no Playwright/crawl4ai needed).
 API: https://api.spinny.com/v3/api/listing/v6/
-- Luxury brands (Audi, BMW, Mercedes-Benz, Volvo, Jeep): car_category=luxury
-- Non-luxury targets (VW Tiguan, Skoda Octavia, Ford Endeavour, Mitsubishi): make= + model= params
+- All-India: no `city` param = every Spinny city.
+- Targets (BMW, Porsche) are all in car_category=luxury; model filtering happens
+  in filters.is_valid. (The make=/model= params return 0 results as of 2026-12,
+  so they are not used.)
 Response fields: id, make, model, variant, make_year, price, mileage, fuel_type,
   transmission, color, city, permanent_url, images[0].file.absurl
 """
@@ -10,6 +12,7 @@ from __future__ import annotations
 import time
 import httpx
 from scrapers.base import CarListing
+from filters import state_for
 
 SOURCE = "spinny"
 BASE   = "https://www.spinny.com"
@@ -22,29 +25,11 @@ HEADERS = {
     "Accept": "application/json",
 }
 
-CITY_CONFIGS = [
-    {"slug": "bangalore", "state": "Karnataka"},
-    {"slug": "bhopal",    "state": "Madhya Pradesh"},
-    {"slug": "indore",    "state": "Madhya Pradesh"},
-]
 
-# Non-luxury targets; luxury brands (Audi/BMW/Mercedes/Volvo) use car_category=luxury
-NON_LUXURY_TARGETS = [
-    {"make": "volkswagen", "model": "tiguan"},
-    {"make": "skoda",      "model": "octavia"},
-    {"make": "ford",       "model": "endeavour"},
-    {"make": "mitsubishi", "model": "pajero-sport"},
-]
-
-MAKE_NORM = {
-    "audi": "Audi", "bmw": "BMW",
-    "mercedes-benz": "Mercedes-Benz", "mercedes benz": "Mercedes-Benz",
-    "volkswagen": "Volkswagen", "skoda": "Skoda", "jeep": "Jeep",
-    "ford": "Ford", "volvo": "Volvo", "mitsubishi": "Mitsubishi",
-}
+MAKE_NORM = {"bmw": "BMW", "porsche": "Porsche"}
 
 
-def _parse_listing(item: dict, state: str) -> CarListing | None:
+def _parse_listing(item: dict) -> CarListing | None:
     try:
         make_raw = (item.get("make") or "").lower().strip()
         make     = MAKE_NORM.get(make_raw, make_raw.title())
@@ -74,7 +59,7 @@ def _parse_listing(item: dict, state: str) -> CarListing | None:
         return CarListing(
             make=make, model=model, variant=variant, year=year,
             kms=kms, fuel=fuel, transmission=trans, color=color,
-            location=city or "Bangalore", state=state, price=price,
+            location=city, state=state_for(city), price=price,
             image_url=img_src, source_name=SOURCE, source_url=url,
         )
     except Exception as e:
@@ -82,10 +67,10 @@ def _parse_listing(item: dict, state: str) -> CarListing | None:
         return None
 
 
-def _fetch_pages(client: httpx.Client, params: dict, state: str) -> list[CarListing]:
+def _fetch_pages(client: httpx.Client, params: dict) -> list[CarListing]:
     results: list[CarListing] = []
     seen_urls: set[str] = set()
-    for page in range(1, 6):
+    for page in range(1, 11):
         try:
             resp = client.get(API, params={**params, "page": page, "page_size": 20})
             if resp.status_code != 200:
@@ -97,7 +82,7 @@ def _fetch_pages(client: httpx.Client, params: dict, state: str) -> list[CarList
                 break
             new_this_page = 0
             for item in items:
-                listing = _parse_listing(item, state)
+                listing = _parse_listing(item)
                 if listing and listing.source_url not in seen_urls:
                     seen_urls.add(listing.source_url)
                     results.append(listing)
@@ -116,26 +101,9 @@ def scrape() -> list[CarListing]:
     seen_urls: set[str] = set()
 
     with httpx.Client(headers=HEADERS, timeout=20, follow_redirects=True) as client:
-        for cfg in CITY_CONFIGS:
-            for listing in _fetch_pages(
-                client,
-                {"city": cfg["slug"], "car_category": "luxury", "fuel_type": "diesel"},
-                cfg["state"],
-            ):
-                if listing.source_url not in seen_urls:
-                    seen_urls.add(listing.source_url)
-                    results.append(listing)
-            time.sleep(0.3)
-
-            for target in NON_LUXURY_TARGETS:
-                for listing in _fetch_pages(
-                    client,
-                    {"city": cfg["slug"], "fuel_type": "diesel", **target},
-                    cfg["state"],
-                ):
-                    if listing.source_url not in seen_urls:
-                        seen_urls.add(listing.source_url)
-                        results.append(listing)
-                time.sleep(0.3)
+        for listing in _fetch_pages(client, {"car_category": "luxury", "fuel_type": "diesel"}):
+            if listing.source_url not in seen_urls:
+                seen_urls.add(listing.source_url)
+                results.append(listing)
 
     return results

@@ -1,8 +1,8 @@
 # Car Hunter
 
-Personal used car alert system for Karnataka. Scrapes Cars24, Spinny, OLX, Carwale, Cardekho, TeamBHP, and 9thgear daily and surfaces matching listings in a Streamlit dashboard.
+Personal used car alert system, searching all of India. Scrapes Cars24, Spinny, OLX, Carwale, TeamBHP, and 9thgear every 2 days and surfaces matching listings in a Streamlit dashboard.
 
-**Target:** Diesel, Karnataka, 2017+, under 1.5 lakh km — Audi (any), BMW (any), Mercedes-Benz (any), Volvo (any), VW Tiguan, Skoda Octavia, Jeep Compass, Ford Endeavour
+**Target:** 6-cylinder diesels, all India, 2015+, under 1.1 lakh km, up to ₹50 lakh — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6)
 
 **Live app:** [car-hunter.streamlit.io](https://car-hunter.streamlit.io)
 
@@ -13,7 +13,7 @@ The scraper runs automatically every day at **10:00 AM IST** via GitHub Actions 
 ## How it works
 
 ```
-GitHub Actions (daily cron)
+GitHub Actions (cron, every 2 days)
        │
        ▼
   scrape.py  ──►  7 scrapers (httpx + crawl4ai for JS-heavy sites)
@@ -42,7 +42,7 @@ GitHub Actions (daily cron)
 | AI parsing | Gemini (free tier) for unstructured listing text |
 | Database | Supabase (Postgres, free tier) |
 | UI | Streamlit Community Cloud (free tier) |
-| Automation | GitHub Actions cron — runs daily, no server needed |
+| Automation | GitHub Actions cron — runs every 2 days, no server needed |
 
 ---
 
@@ -61,7 +61,7 @@ GitHub Actions (daily cron)
 1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 2. Create a key (free, no billing required) → copy it as `GEMINI_API_KEY`
 
-### 3. GitHub Actions (daily scraper)
+### 3. GitHub Actions (scheduled scraper)
 
 Add the three secrets to your repo:
 
@@ -73,7 +73,7 @@ Add the three secrets to your repo:
 | `SUPABASE_KEY` | your Supabase anon key |
 | `GEMINI_API_KEY` | your Gemini key |
 
-The workflow at `.github/workflows/scrape.yml` will now run every day at 10 AM IST. You can also trigger it manually from the **Actions** tab → **Daily Car Scrape** → **Run workflow**.
+The workflow at `.github/workflows/scrape.yml` will now run every 2 days at 10 AM IST. You can also trigger it manually from the **Actions** tab → **Car Scrape** → **Run workflow**.
 
 ### 4. Streamlit Community Cloud (dashboard)
 
@@ -113,7 +113,6 @@ streamlit run app.py         # UI at http://localhost:8501
 | Cars24 | httpx + `__NEXT_DATA__` JSON | embedded in page HTML |
 | Spinny | httpx + JSON | REST-like page data |
 | Carwale | httpx + JSON | page props extraction |
-| Cardekho | httpx + JSON | page props extraction |
 | 9thgear | httpx + BeautifulSoup | HTML scrape |
 | OLX | crawl4ai + Playwright | fully JS-rendered, needs real browser |
 | TeamBHP | crawl4ai + Playwright | 403s on plain httpx, fallback to browser |
@@ -147,7 +146,7 @@ To change these, edit the constants at the top of `filters.py`.
 
 **Change cities** — edit the `CITIES` list in each scraper (currently: Bangalore, Mysore, Mangalore, Hubli).
 
-**Change scrape time** — edit the cron in `.github/workflows/scrape.yml` (currently `30 4 * * *` = 10 AM IST).
+**Change scrape time** — edit the cron in `.github/workflows/scrape.yml` (currently `30 4 */2 * *` = 10 AM IST, every 2 days).
 
 ---
 

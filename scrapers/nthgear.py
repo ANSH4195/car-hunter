@@ -20,19 +20,13 @@ HEADERS = {
 
 # (title prefix tokens) → (canonical make, number of tokens to consume)
 _MAKES = [
-    (("MERCEDES", "BENZ"), "Mercedes-Benz", 2),
-    (("VOLKSWAGEN",),      "Volkswagen",    1),
-    (("VOLVO",),           "Volvo",         1),
-    (("SKODA",),           "Skoda",         1),
-    (("AUDI",),            "Audi",          1),
-    (("BMW",),             "BMW",           1),
-    (("JEEP",),            "Jeep",          1),
-    (("FORD",),            "Ford",          1),
+    (("BMW",),     "BMW",     1),
+    (("PORSCHE",), "Porsche", 1),
 ]
 
 
 def _parse_title(title: str) -> tuple[str, str, str]:
-    """'MERCEDES BENZ GLC 220D 4MATIC' → ('Mercedes-Benz', 'Glc', '220D 4Matic')"""
+    """'BMW X3 XDRIVE 30D M SPORT' → ('BMW', 'X3', 'Xdrive 30D M Sport')"""
     words = title.upper().split()
     for prefixes, make, n in _MAKES:
         if tuple(words[:n]) == prefixes:

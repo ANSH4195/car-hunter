@@ -1,37 +1,110 @@
+import re
+from typing import Callable
+
 from scrapers.base import CarListing
 
-# None = any model accepted; list = only those model prefixes accepted
-TARGET: dict[str, list[str] | None] = {
-    "audi":          ["q"],          # SUVs only (Q3, Q5, Q7, Q8…); excludes A-series sedans
-    "bmw":           ["x"],          # SUVs only (X1, X3, X5, X7…); excludes 3/5/7-series sedans
-    "mercedes-benz": ["g"],          # SUVs only (GLA, GLB, GLC, GLE, GLS, G-Class); excludes C/E/S-class sedans
-    "volvo":         None,          # any model
-    "volkswagen":    ["tiguan"],
-    "skoda":         ["kodiaq"],
-    "jeep":          ["compass"],
-    "ford":          ["endeavour"],
-    "mitsubishi":    ["pajero sport"],
-}
+# Target: 6-cylinder diesels only.
+#   BMW X3 / X4      — xDrive30d only (20d is a 4-cylinder; 30i/M40i are petrol)
+#   Porsche Macan    — S Diesel (3.0 V6); the only diesel Macan sold in India
+#   Porsche Cayenne  — Diesel / Platinum Edition Diesel (3.0 V6); NOT "S Diesel" (4.2 V8)
+#
+# Each rule: (make, model prefix, variant check). The variant check receives the
+# lower-cased variant text (falling back to the listing title for sources with no
+# variant field, e.g. OLX) and returns True if the car is a 6-cylinder diesel.
+
+_BMW_30D   = re.compile(r"(?<![\d.])(30\s*d|3\.0\s*d)(?![a-z0-9])")
+_V8_DIESEL = re.compile(r"(?<![a-z])s\s+diesel")
+
+
+def _is_bmw_30d(text: str) -> bool:
+    return bool(_BMW_30D.search(text.replace("-", " ")))
+
+
+def _is_v6_cayenne(text: str) -> bool:
+    # Variant is often just "Diesel"; reject only when it is clearly the V8 "S Diesel".
+    return not _V8_DIESEL.search(text)
+
+
+TARGETS: list[tuple[str, str, Callable[[str], bool]]] = [
+    ("bmw",     "x3",      _is_bmw_30d),
+    ("bmw",     "x4",      _is_bmw_30d),
+    ("porsche", "macan",   lambda _: True),   # fuel=diesel already implies S Diesel
+    ("porsche", "cayenne", _is_v6_cayenne),
+]
+
+TARGET_MAKES = sorted({make for make, _, _ in TARGETS})
+
+# Search is all-India; state is derived from the listing's location text for
+# display/filtering only (it is not a validity criterion).
+STATES = [
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa",
+    "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
+    "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
+    "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal", "Delhi", "Chandigarh",
+    "Jammu and Kashmir", "Puducherry",
+]
 
 CITY_STATE: dict[str, str] = {
-    "bangalore":  "Karnataka",
-    "mysore":     "Karnataka",
-    "mangalore":  "Karnataka",
-    "hubli":      "Karnataka",
-    "bhopal":     "Madhya Pradesh",
-    "indore":     "Madhya Pradesh",
-    "gwalior":    "Madhya Pradesh",
-    "jabalpur":   "Madhya Pradesh",
+    # Karnataka
+    "bangalore": "Karnataka", "bengaluru": "Karnataka", "mysore": "Karnataka",
+    "mysuru": "Karnataka", "mangalore": "Karnataka", "mangaluru": "Karnataka",
+    "hubli": "Karnataka", "belgaum": "Karnataka",
+    # Madhya Pradesh
+    "bhopal": "Madhya Pradesh", "indore": "Madhya Pradesh",
+    "gwalior": "Madhya Pradesh", "jabalpur": "Madhya Pradesh",
+    # Delhi-NCR
+    "delhi": "Delhi", "new delhi": "Delhi", "gurgaon": "Haryana", "gurugram": "Haryana",
+    "faridabad": "Haryana", "noida": "Uttar Pradesh", "ghaziabad": "Uttar Pradesh",
+    # Other metros / large markets
+    "mumbai": "Maharashtra", "navi mumbai": "Maharashtra", "thane": "Maharashtra",
+    "pune": "Maharashtra", "nagpur": "Maharashtra", "nashik": "Maharashtra",
+    "chennai": "Tamil Nadu", "coimbatore": "Tamil Nadu", "erode": "Tamil Nadu",
+    "madurai": "Tamil Nadu", "salem": "Tamil Nadu", "tiruppur": "Tamil Nadu",
+    "hyderabad": "Telangana", "secunderabad": "Telangana",
+    "kolkata": "West Bengal", "ahmedabad": "Gujarat", "surat": "Gujarat",
+    "vadodara": "Gujarat", "rajkot": "Gujarat",
+    "jaipur": "Rajasthan", "udaipur": "Rajasthan",
+    "lucknow": "Uttar Pradesh", "kanpur": "Uttar Pradesh",
+    "chandigarh": "Chandigarh", "mohali": "Punjab", "ludhiana": "Punjab",
+    "jalandhar": "Punjab", "amritsar": "Punjab",
+    "kochi": "Kerala", "ernakulam": "Kerala", "thiruvananthapuram": "Kerala",
+    "trivandrum": "Kerala", "kozhikode": "Kerala", "calicut": "Kerala", "thrissur": "Kerala",
+    "raipur": "Chhattisgarh", "bhubaneswar": "Odisha", "patna": "Bihar",
+    "ranchi": "Jharkhand", "guwahati": "Assam", "dehradun": "Uttarakhand",
+    "goa": "Goa", "panaji": "Goa", "visakhapatnam": "Andhra Pradesh",
+    "vijayawada": "Andhra Pradesh",
 }
 
-MIN_YEAR   = 2017
+
+def state_for(location: str) -> str:
+    """Best-effort state from free-text location ("Gurgaon", "Kochi Ernakulam Kerala")."""
+    text = (location or "").lower()
+    if not text:
+        return ""
+    for state in STATES:
+        if state.lower() in text:
+            return state
+    head = text.split(",")[0].strip()
+    if head in CITY_STATE:
+        return CITY_STATE[head]
+    for city, state in CITY_STATE.items():
+        if re.search(rf"\b{re.escape(city)}\b", text):
+            return state
+    return ""
+
+MIN_YEAR   = 2015
 MAX_KMS    = 110_000
-MAX_PRICE  = 2_500_000
+MAX_PRICE  = 5_000_000   # ₹50L ceiling; target budget ₹40L after negotiation
 FUEL       = "diesel"
 
 
+def _norm_make(make: str) -> str:
+    return make.lower().strip()
+
+
 def is_valid(car: CarListing) -> bool:
-    if car.fuel.lower() != FUEL:
+    if car.fuel.lower().strip() != FUEL:
         return False
     if car.year < MIN_YEAR:
         return False
@@ -40,14 +113,11 @@ def is_valid(car: CarListing) -> bool:
     if car.price > MAX_PRICE:
         return False
 
-    make  = car.make.lower().strip()
+    make  = _norm_make(car.make)
     model = car.model.lower().strip()
+    text  = (car.variant or "").lower()
 
-    if make not in TARGET:
-        return False
-
-    allowed = TARGET[make]
-    if allowed is not None and not any(model == t or model.startswith(t) for t in allowed):
-        return False
-
-    return True
+    for t_make, t_model, variant_ok in TARGETS:
+        if make == t_make and (model == t_model or model.startswith(t_model)):
+            return variant_ok(text)
+    return False
