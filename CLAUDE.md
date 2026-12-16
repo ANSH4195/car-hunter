@@ -1,10 +1,10 @@
 # Car Hunter — Claude Context
 
-Personal used car alert system for Karnataka, India. Scrapes 6 Indian used car marketplaces daily for specific diesel vehicles, deduplicates listings, and stores them in Supabase.
+Personal used car alert system, searching all of India. Scrapes 6 Indian used car marketplaces every 2 days for specific diesel vehicles, deduplicates listings, and stores them in Supabase.
 
 ## What it does
-- Scrapes Cars24, Spinny, OLX, Carwale, TeamBHP, 9thgear daily via GitHub Actions (10 AM IST)
-- Targets: Audi (any), BMW (any), Mercedes-Benz (any), Volvo (any), Volkswagen (Tiguan), Skoda (Kodiaq), Jeep (Compass, any variant), Ford (Endeavour), Mitsubishi (Pajero Sport) — diesel, 2017+, <110k km, Karnataka cities
+- Scrapes Cars24, Spinny, OLX, Carwale, TeamBHP, 9thgear every 2 days via GitHub Actions (10 AM IST)
+- Targets: 6-cylinder diesels only — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6, not the V8 S Diesel) — 2015+, <110k km, ≤₹50L, all India
 - Deduplicates via SHA256 hash of make+model+variant+year+color+transmission+kms_bucket(±5k)
 - Stores in Supabase (Postgres) with soft-delete support
 
@@ -16,20 +16,25 @@ Personal used car alert system for Karnataka, India. Scrapes 6 Indian used car m
 |------|------|
 | `scrape.py` | Orchestrator — runs all scrapers, filters, upserts to DB |
 | `db.py` | Supabase ops — upsert, soft_delete, fetch_active |
-| `filters.py` | Validation — TARGET dict, MIN_YEAR=2019, MAX_KMS=150000, FUEL=diesel |
-| `normalizer.py` | Gemini AI parsing + regex helpers for price/kms |
+| `filters.py` | Validation — TARGETS (make, model, variant check), MIN_YEAR=2015, MAX_KMS=110000, MAX_PRICE=50L, FUEL=diesel |
+| `normalizer.py` | Regex helpers for price/kms |
+| `scrapers/nextflight.py` | Decodes Next.js App Router Flight chunks (`self.__next_f.push`) — used by Cars24 + Carwale |
 | `schema.sql` | DB schema — single `listings` table |
 | `scrapers/base.py` | `CarListing` dataclass + `listing_id()` dedup hash |
 | `scrapers/*.py` | 6 scrapers (cars24, spinny, olx, teambhp, nthgear, carwale) |
-| `.github/workflows/scrape.yml` | Daily cron — `30 4 * * *` UTC = 10 AM IST |
+| `.github/workflows/scrape.yml` | Cron `30 4 */2 * *` UTC = 10 AM IST, every 2 days |
 
 ## Scraping Strategies
 | Site | Method |
 |------|--------|
-| Cars24, Spinny, Carwale | httpx + `__NEXT_DATA__` JSON embedded in HTML |
-| 9thgear | httpx + BeautifulSoup |
-| OLX | crawl4ai + Playwright (JS rendering) + Gemini parsing |
-| TeamBHP | httpx with spoofed headers; crawl4ai fallback on 403 |
+| Cars24 | httpx all-India `/buy-used-diesel-cars/?f=…` → Flight chunks → `content` array (the `RSC: 1` header now returns 400) |
+| Carwale | httpx all-India `/used/{make}-{model}/` → Flight chunks → `usedSearch`; pages 2+ via `nextPageUrl` JSON API |
+| Spinny | REST API, `car_category=luxury` feed, no `city` param = all cities (make/model params return 0) |
+| 9thgear | httpx + BeautifulSoup, Bangalore-only dealer (`page=` param is ignored — always the same 25 cards) |
+| OLX | crawl4ai + Playwright (JS rendering), all-India `/cars_c84?filter=…`, `window.__APP` JSON; title stored as variant |
+| TeamBHP | httpx with spoofed headers; crawl4ai fallback on 403. Blocked by IP on Actions (Azure), so it contributes nothing there — runs locally only |
+
+`scrape.py` exits non-zero (failing the Action → email) when a source that always returns data comes back empty, or a scraper raises. See `ALLOW_EMPTY`.
 
 ## Env Vars Required
 - `SUPABASE_URL` — Supabase project URL
@@ -48,11 +53,15 @@ python scrape.py       # run scraper
 Maintain `CHANGELOG.md` in the repo root. Format: `## YYYY-MM-DD` header, bullet points. Only log significant changes (new features, bug fixes with user impact, schema changes) — not minor refactors or dependency bumps.
 
 ## Target Criteria (filters.py)
-- Makes/Models: Audi Q3/Q5/Q7/Q8 (SUVs only), BMW X1/X3/X5/X7 (SUVs only), Mercedes GLA/GLC/GLE/GLS (SUVs only), Volvo (any), VW Tiguan, Skoda Kodiaq, Jeep Compass (any variant), Ford Endeavour, Mitsubishi Pajero Sport
+- 6-cylinder diesels only:
+  - BMW X3, X4 — variant must contain `30d` (xDrive30d); 20d is a 4-cylinder. Unknown variant → rejected
+  - Porsche Macan — diesel = S Diesel (3.0 V6)
+  - Porsche Cayenne — Diesel / Platinum Edition Diesel (3.0 V6); `S Diesel` is a 4.2 V8 → rejected
 - Fuel: diesel only
-- Year: >= 2017
-- KMs: <= 110,000
-- Cities: Bangalore, Mysore, Mangalore, Hubli
+- Year: >= 2015
+- KMs: < 110,000
+- Price: <= ₹50L (budget ₹40L after negotiation)
+- Location: all India. `state` is derived from location text by `filters.state_for()` (display only, not a filter)
 
 ## Tooling Preferences
 - Use `gh` (GitHub CLI) for all GitHub operations (PRs, issues, releases) — not raw `git` API calls or curl
