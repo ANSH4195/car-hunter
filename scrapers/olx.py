@@ -99,7 +99,12 @@ async def _scrape_async(seen_urls: set) -> list[CarListing]:
                 result = await crawler.arun(url=url, config=config)
                 raw = _get_app_script(result.html or "")
                 if not raw:
-                    print(f"[olx] no window.__APP on page {page}, stopping")
+                    html = result.html or ""
+                    title = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
+                    snippet = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))[:300]
+                    print(f"[olx] no window.__APP on page {page}, stopping "
+                          f"(status={result.status_code}, len={len(html)}, "
+                          f"title={title.group(1).strip()[:80] if title else None!r}, text={snippet!r})")
                     break
 
                 # Pick the largest collection of item IDs on the page
