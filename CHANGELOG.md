@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-18
+- Cayenne S Diesel (4.2 V8 TDI) added to targets; petrol Cayenne trims are still rejected
+
 ## 2026-12-16
 - Search area widened from Karnataka + MP cities to all India (Cars24, Carwale, Spinny, OLX now use nationwide searches; TeamBHP was already nationwide). `state` is derived from the listing location via `filters.state_for()`
 - New targets: 6-cylinder diesels only — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6; V8 "S Diesel" excluded). Year ≥ 2015, price ≤ ₹50L. All previous targets (Audi/Merc/Volvo/VW/Skoda/Jeep/Ford/Mitsubishi) dropped

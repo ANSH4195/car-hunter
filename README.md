@@ -2,7 +2,7 @@
 
 Personal used car alert system, searching all of India. Scrapes Cars24, Spinny, OLX, Carwale, TeamBHP, and 9thgear every 2 days and surfaces matching listings in a Streamlit dashboard.
 
-**Target:** 6-cylinder diesels, all India, 2015+, under 1.1 lakh km, up to ₹50 lakh — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6)
+**Target:** 6-cylinder diesels (plus the Cayenne V8 TDI), all India, 2015+, under 1.1 lakh km, up to ₹50 lakh — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (3.0 V6) and S Diesel (4.2 V8)
 
 **Live app:** [car-hunter.streamlit.io](https://car-hunter.streamlit.io)
 
