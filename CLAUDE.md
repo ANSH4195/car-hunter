@@ -4,7 +4,7 @@ Personal used car alert system, searching all of India. Scrapes 6 Indian used ca
 
 ## What it does
 - Scrapes Cars24, Spinny, OLX, Carwale, TeamBHP, 9thgear every 2 days via GitHub Actions (10 AM IST)
-- Targets: 6-cylinder diesels only — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (V6, not the V8 S Diesel) — 2015+, <110k km, ≤₹50L, all India
+- Targets: 6-cylinder diesels plus the Cayenne V8 TDI — BMW X3/X4 xDrive30d, Porsche Macan S Diesel, Porsche Cayenne Diesel (3.0 V6) and S Diesel (4.2 V8) — 2015+, <110k km, ≤₹50L, all India
 - Deduplicates via SHA256 hash of make+model+variant+year+color+transmission+kms_bucket(±5k)
 - Stores in Supabase (Postgres) with soft-delete support
 
@@ -54,10 +54,10 @@ pytest tests           # unit tests (OLX parser, filters)
 Maintain `CHANGELOG.md` in the repo root. Format: `## YYYY-MM-DD` header, bullet points. Only log significant changes (new features, bug fixes with user impact, schema changes) — not minor refactors or dependency bumps.
 
 ## Target Criteria (filters.py)
-- 6-cylinder diesels only:
+- 6-cylinder diesels, plus the Cayenne S Diesel V8:
   - BMW X3, X4 — variant must contain `30d` (xDrive30d); 20d is a 4-cylinder. Unknown variant → rejected
   - Porsche Macan — diesel = S Diesel (3.0 V6)
-  - Porsche Cayenne — Diesel / Platinum Edition Diesel (3.0 V6); `S Diesel` is a 4.2 V8 → rejected; petrol trim names (S, Turbo, GTS, E-Hybrid, 3.6) → rejected even when fuel says diesel
+  - Porsche Cayenne — Diesel / Platinum Edition Diesel (3.0 V6); `S Diesel` (4.2 V8 TDI) → accepted (added 2026-12-18); petrol trim names (S, Turbo, GTS, E-Hybrid, 3.6) → rejected even when fuel says diesel
 - Fuel: diesel only
 - Year: >= 2015
 - KMs: < 110,000

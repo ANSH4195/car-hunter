@@ -3,37 +3,38 @@ from typing import Callable
 
 from scrapers.base import CarListing
 
-# Target: 6-cylinder diesels only.
+# Target: 6-cylinder diesels, plus the Cayenne S Diesel (4.2 V8 TDI).
 #   BMW X3 / X4      — xDrive30d only (20d is a 4-cylinder; 30i/M40i are petrol)
 #   Porsche Macan    — S Diesel (3.0 V6); the only diesel Macan sold in India
-#   Porsche Cayenne  — Diesel / Platinum Edition Diesel (3.0 V6); NOT "S Diesel" (4.2 V8),
-#                      nor petrol trims (S, Turbo, GTS, E-Hybrid, 3.6) mislabelled as diesel
+#   Porsche Cayenne  — Diesel / Platinum Edition Diesel (3.0 V6) and S Diesel (4.2 V8 TDI);
+#                      NOT petrol trims (S, Turbo, GTS, E-Hybrid, 3.6) mislabelled as diesel
 #
 # Each rule: (make, model prefix, variant check). The variant check receives the
 # lower-cased variant text (falling back to the listing title for sources with no
-# variant field, e.g. OLX) and returns True if the car is a 6-cylinder diesel.
+# variant field, e.g. OLX) and returns True if the car is a wanted diesel.
 
 _BMW_30D   = re.compile(r"(?<![\d.])(30\s*d|3\.0\s*d)(?![a-z0-9])")
-# Not the 3.0 V6 diesel: any standalone "S" (S = petrol V6, S Diesel = 4.2 V8),
-# or a petrol trim name. OLX sellers pick these from a dropdown while setting
-# fuel=Diesel, so the variant text has to be checked even when fuel says diesel.
-_NOT_V6_DIESEL = re.compile(r"(?<![a-z0-9'’])s(?![a-z0-9])|turbo|gts|hybrid|3\.6")
+# "S Diesel" = 4.2 V8 TDI (wanted). Any other standalone "S" is the petrol S, and
+# Turbo/GTS/Hybrid/3.6 are petrol trims. OLX sellers pick these from a dropdown
+# while setting fuel=Diesel, so the variant text is checked even when fuel says diesel.
+_S_DIESEL      = re.compile(r"(?<![a-z0-9'’])s\s+diesel")
+_PETROL_TRIM   = re.compile(r"(?<![a-z0-9'’])s(?![a-z0-9])|turbo|gts|hybrid|3\.6")
 
 
 def _is_bmw_30d(text: str) -> bool:
     return bool(_BMW_30D.search(text.replace("-", " ")))
 
 
-def _is_v6_cayenne(text: str) -> bool:
-    # Variant is often just "Diesel", "Base" or blank; reject only clear non-V6-diesels.
-    return not _NOT_V6_DIESEL.search(text)
+def _is_diesel_cayenne(text: str) -> bool:
+    # Variant is often just "Diesel", "Base" or blank; reject only clear petrol trims.
+    return bool(_S_DIESEL.search(text)) or not _PETROL_TRIM.search(text)
 
 
 TARGETS: list[tuple[str, str, Callable[[str], bool]]] = [
     ("bmw",     "x3",      _is_bmw_30d),
     ("bmw",     "x4",      _is_bmw_30d),
     ("porsche", "macan",   lambda _: True),   # fuel=diesel already implies S Diesel
-    ("porsche", "cayenne", _is_v6_cayenne),
+    ("porsche", "cayenne", _is_diesel_cayenne),
 ]
 
 TARGET_MAKES = sorted({make for make, _, _ in TARGETS})
